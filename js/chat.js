@@ -1199,9 +1199,10 @@ const Chat = {
                 ...Object.keys(this.roomConfigs),
                 ...this.dmRooms
             ];
-            const resolvedWatchTarget = knownRoomNames.includes(requestedRoom) || this.isDmRoom(requestedRoom)
-                ? requestedRoom
-                : this.buildDmRoomName(requestedRoom);
+            const matchedRoom = knownRoomNames.find(r => r.toLowerCase() === requestedRoom.toLowerCase());
+            const resolvedWatchTarget = matchedRoom
+                ? matchedRoom
+                : (this.isDmRoom(requestedRoom) ? requestedRoom : this.buildDmRoomName(requestedRoom));
             if (this.isDmRoom(resolvedWatchTarget)) {
                 this.registerDmRoom(resolvedWatchTarget);
             }
@@ -2085,9 +2086,15 @@ const Chat = {
                 del.type = 'button';
                 del.title = `Delete DM with ${this.getDmPartnerName(roomName)}`;
                 del.textContent = '×';
-                del.addEventListener('click', async (e) => {
+                del.addEventListener('click', (e) => {
+                    e.preventDefault();
                     e.stopPropagation();
-                    await this.closeDmRoom(roomName);
+                    e.stopImmediatePropagation();
+                    this.closeDmRoom(roomName);
+                });
+                del.addEventListener('mousedown', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
                 });
 
                 li.appendChild(marker);
